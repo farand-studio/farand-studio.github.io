@@ -367,7 +367,7 @@ svg{display:block}
  <p class="err" id="err" role="alert"></p><button class="go">Masuk<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"></path></svg></button></form>
  <p class="fine">Belum punya akun atau lupa password? Hubungi leader studio.</p></section></div></main>
 <dialog id="ed" aria-label="Form project"></dialog><div id="say" role="status"></div>
-<footer class="foot pad"><span class="mute">Perubahan tersimpan di perangkat ini.</span></footer>
+<footer class="foot pad"><span class="mute">Perubahan tersimpan di database studio.</span></footer>
 
 <style>
 /* ===== Tema: kabut abu, relief peta, panel kaca berlapis. Kuning = aksi dan yang terpilih, tosca = progres saja. ===== */
@@ -546,7 +546,7 @@ dialog header h2 svg.ic{width:.66em!important;height:.66em!important;vertical-al
 @media(max-width:899px){.top nav a{padding:0 13px!important;font-size:16px}.top nav a svg.ic{margin-inline-end:8px}}
 @media(max-width:560px){.top{gap:0 4px!important}.top .md select{flex:1}.top nav{width:calc(100% + 12px);margin-inline:-12px 0;padding-inline:4px}.top nav a{padding:0 18px!important}.top>.exit{min-width:42px}}
 @media(min-width:900px){.stage{top:var(--th,60px);height:calc(100svh - var(--th,60px))}.opv{min-height:calc(100svh - var(--th,60px))}.kd .rs{top:calc(var(--th,60px) + 24px)}}
-.usr{display:flex;align-items:baseline;gap:8px;padding:0 14px;font-size:17px;color:#fff;align-self:center}.usr span{font-weight:550;font-size:14px;color:#b9cbc7}.go:disabled{opacity:.75}
+.usr{display:flex;align-items:baseline;gap:8px;padding:0 14px;font-size:17px;color:#fff;align-self:center}.usr span{font-weight:550;font-size:14px;color:#b9cbc7}.go:disabled{opacity:.75}.isi{display:grid;gap:18px;line-height:1.5;font-size:17px}.isi p{margin:0}.isi .ada{color:#b9cbc7}.isi .alt{min-height:56px;padding:0 20px;border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:700;text-align:start}.still *,.still *::before,.still *::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}
 </style>
 <div id="snd"><div id="sndp" role="group" aria-label="Pengaturan suara" hidden><div><button type="button" role="switch" data-sw="m">Musik<i></i></button><input type="range" min="0" max="100" data-vl="m" aria-label="Volume musik"></div><div><button type="button" role="switch" data-sw="f">Efek suara<i></i></button><input type="range" min="0" max="100" data-vl="f" aria-label="Volume efek suara"></div></div><button type="button" class="sb" aria-label="Suara" aria-expanded="false" aria-controls="sndp" title="Suara"><i></i><i></i><i></i><i></i></button></div>
 <script>
@@ -621,22 +621,84 @@ return{hush:()=>{if(C&&src)lvl(mg,0,.22)},fx,FX:Object.keys(FX),st:()=>({state:C
 </script>
 
 <script>
-const ITER=600000;
-/* Halaman login. Isi website (data dan programnya) terenkripsi di app.enc dan baru terbuka dengan password yang benar. */
+const DB_URL='https://hevdafwviwaxmcrrgfth.supabase.co',DB_KEY='sb_publishable_PK1UyIfinChjtJenuEB9aA_ZDf35bGN';
+/* Halaman login dan penyambung database. Program website terenkripsi di app.enc; kunci dan datanya baru terbaca setelah login. */
 {
 const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,LD=$('#load'),STEP=['Menyiapkan studio','Memanggil tim','Menyusun timeline','Menghitung KPI','Siap'];
 const ss={get(k){try{return sessionStorage.getItem(k)}catch{return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch{}},del(k){try{sessionStorage.removeItem(k)}catch{}}};
-const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const lo={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+ss.del('farand-key');ss.del('farand-user');
+const un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let enc=null;const load=()=>enc??=fetch('app.enc',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('net');return r.arrayBuffer()}).then(b=>new Uint8Array(b)).catch(e=>{enc=null;throw e});
-/* app.enc = 16 byte salt + 12 byte iv + isi (AES-GCM 256, kunci dari PBKDF2-SHA256) */
-const keyOf=async(pass,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:ITER},await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},true,['decrypt']);
-const open=async(key,d)=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},key,d.slice(28))));
-const start=(app,user,login)=>{window.FARAND={user,login};document.removeEventListener('submit',onSubmit);const s=document.createElement('script');s.textContent=app.js;document.body.append(s)};
+/* app.enc = 12 byte iv + isi (AES-GCM 256). Kuncinya ada di database dan hanya terbaca setelah login. */
+const open=async(key,d)=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},await crypto.subtle.importKey('raw',un(key),'AES-GCM',false,['decrypt']),d.slice(12))));
+
+/* ================= database ================= */
+const AK='farand-auth',DOM='@farand-studio.github.io';let A=null;try{A=JSON.parse(lo.get(AK))}catch{}
+const keepA=j=>{A={a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in||3600)*1000,u:j.user.email.split('@')[0]};lo.set(AK,JSON.stringify(A))};
+const http=async(p,o={})=>{let r;try{r=await fetch(DB_URL+p,{...o,keepalive:!!o.body&&o.body.length<5e4,headers:{apikey:DB_KEY,'content-type':'application/json',...(o.auth===false?{}:{authorization:'Bearer '+A.a})}})}catch{throw Error('net')}if(r.status===204)return null;const j=await r.json().catch(()=>null);if(!r.ok)throw Object.assign(Error(r.status>=500||r.status===429?'net':'http'),{st:r.status,j});return j};
+const grant=(ty,b)=>http('/auth/v1/token?grant_type='+ty,{method:'POST',auth:false,body:JSON.stringify(b)}).then(keepA);
+const fresh=()=>{const go=async()=>{try{const s=JSON.parse(lo.get(AK));if(s?.u===A.u)A=s}catch{}if(A.x-Date.now()>6e4)return;try{await grant('refresh_token',{refresh_token:A.r})}catch(e){if(e.message==='http'){lo.del(AK);throw Error('keluar')}throw e}};return A.x-Date.now()>6e4?Promise.resolve():navigator.locks?navigator.locks.request('farand-auth',go):go()};
+const rpc=async(f,b)=>{await fresh();return http('/rest/v1/rpc/'+f,{method:'POST',body:JSON.stringify(b)})};
+
+const canon=v=>v&&typeof v==='object'?Array.isArray(v)?'['+v.map(canon).join()+']':'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+canon(v[k])).join()+'}':JSON.stringify(v??null),plain=v=>v&&typeof v==='object'&&!Array.isArray(v);
+/* tiap data dipecah jadi baris kecil: satu project, satu checklist, satu centang = satu baris */
+const byId={cut:a=>(a||[]).map(x=>[x.id,x]),mix:R=>R.map(r=>r[1])},obj={cut:o=>Object.entries(o||{}),mix:R=>Object.fromEntries(R)};
+const T={projects:byId,people:byId,porto:byId,plan:byId,fin:byId,urgent:obj,lap:obj,lapx:obj,
+ kpi:{cut:o=>Object.entries(o||{}).flatMap(([m,L])=>L.map(k=>[m+'|'+k[7],k])),mix:R=>{const o={};for(const[i,v]of R)(o[i.split('|')[0]]??=[]).push(v);return o}},
+ tl:{cut:t=>[...(t?.items||[]).map(x=>['i|'+x.id,x]),...Object.entries(t?.done||{}).flatMap(([d,o])=>Object.keys(o).map(i=>['d|'+d+'|'+i,1]))],mix:R=>{const t={items:[],done:{}};for(const[i,v]of R)if(i[0]==='i')t.items.push(v);else{const[,d,x]=i.split('|');(t.done[d]??={})[x]=1}return t}},
+ pts:{cut:p=>[...(p?.log||[]).map(x=>['l|'+x.id,x]),...Object.entries(p?.tg||{}).map(([w,v])=>['t|'+w,v]),...Object.entries(p?.rules||{}).map(([w,v])=>['r|'+w,v])],mix:R=>{const p={log:[],tg:{},rules:{}};for(const[i,v]of R){const w=i.slice(2);i[0]==='l'?p.log.push(v):p[i[0]==='t'?'tg':'rules'][w]=v}return p}}};
+/* MEM = yang dipegang halaman, SRV = yang terakhir diketahui ada di database, IN = kiriman yang menunggu halaman senggang */
+const MEM={},SRV=new Map,REV=new Map,IN=new Map,DIRTY=new Set,ARTV=new Map;for(const k in T)MEM[k]=new Map;
+let since=0,imp=null,busy=false,bad=0,tm=0,role=null,appKey=null,live=false;const S='\u0001',nm=k=>k.replace(/^farand-/,'');
+const mixK=k=>T[k].mix([...MEM[k]].sort((a,b)=>a[1].n-b[1].n).map(([i,r])=>[i,r.v]));
+const dirt=(k,i)=>{DIRTY.add(k+S+i);clearTimeout(tm);tm=setTimeout(flush,350)};
+const STORE=window.STORE={
+ getItem(key){const k=nm(key);if(key==='farand-tim')return imp?.old?lo.get(key):'2';if(imp)return imp.old||!T[k]?lo.get(key):null;if(T[k])return JSON.stringify(mixK(k));return/^(roles|team|orang|ck)$/.test(k)?null:lo.get(key)},
+ setItem(key,s){const k=nm(key);if(!T[k]){if(!imp)lo.set(key,s);return}const N=new Map(T[k].cut(JSON.parse(s))),M=MEM[k];let q=0;for(const[i,v]of N){const o=M.get(i),v2=JSON.parse(JSON.stringify(v??null));if(!o||canon(o.v)!==canon(v2)){M.set(i,{v:v2,n:o?.n??Date.now()+q++/1000});dirt(k,i)}}for(const i of[...M.keys()])if(!N.has(i)){M.delete(i);dirt(k,i)}},
+ removeItem(key){lo.del(key)},
+ art(id,v){ARTV.set(id,v);DIRTY.add('art'+S+id);clearTimeout(tm);tm=setTimeout(flush,350);v?cache.put(id,{r:0,v}):cache.del(id)},
+ get imp(){return!!imp},get role(){return role},async loadArt(ART){await artAll(ART)},
+ async imported(ART){imp=null;for(const id in ART)if(id!=='wall')STORE.art(id,ART[id]);await flush()},
+ async out(){clearTimeout(tm);await Promise.race([flush(),new Promise(r=>setTimeout(r,4000))]);clearInterval(STORE.t);await Promise.race([http('/auth/v1/logout?scope=local',{method:'POST'}).catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);lo.del(AK)},
+ left:()=>DIRTY.size};
+/* gambar: disimpan di database, salinannya di browser supaya tidak diunduh terus */
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('farand-cache',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}),box=async(m,f)=>{const d=await idb();return new Promise((ok,no)=>{const q=f(d.transaction('a',m).objectStore('a'));q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})};
+const cache={get:id=>box('readonly',s=>s.get(id)).catch(()=>null),put:(id,v)=>box('readwrite',s=>s.put(v,id)).catch(()=>{}),del:id=>box('readwrite',s=>s.delete(id)).catch(()=>{})};
+let ARTO=null;const artRev=new Map,artGet=async id=>{const r=artRev.get(id),c=await cache.get(id);if(c&&c.r===r){ARTO[id]=c.v;return false}await fresh();const j=await http('/rest/v1/kv?k=eq.art&select=id,v,rev&id=eq.'+encodeURIComponent(id));if(j[0]){ARTO[id]=j[0].v;cache.put(id,{r:j[0].rev,v:j[0].v})}return true};
+const artAll=async ART=>{ARTO=ART;const need=[];for(const id of artRev.keys()){const c=await cache.get(id);if(c&&c.r===artRev.get(id))ART[id]=c.v;else need.push(id)}if(need.length)(async()=>{for(let i=0;i<need.length;i+=4){await Promise.all(need.slice(i,i+4).map(id=>artGet(id).catch(()=>{})));artIn()}})()};
+
+const take=j=>{since=Math.max(since,j.rev);role=j.role;for(const r of j.rows){const id=r.k+S+r.id;if((REV.get(id)||0)>r.r)continue;REV.set(id,r.r);if(r.k==='app')appKey=r.v;else if(r.k==='art'){if(r.d){artRev.delete(r.id);cache.del(r.id);if(ARTO)delete ARTO[r.id]}else{const sm=artRev.get(r.id)===r.r;artRev.set(r.id,r.r);if(sm)continue;if(ARTO&&!DIRTY.has(id))artGet(r.id).then(artIn).catch(()=>{})}IN.set(id,null)}else if(T[r.k])IN.set(id,r)}};
+/* masukkan kiriman ke halaman. Yang sedang diubah di sini dan belum terkirim tetap menang, per field. */
+const merge=()=>{const ch=new Set;for(const[id,r]of IN){if(!r){ch.add('art');continue}const M=MEM[r.k],o=M.get(r.id),s=SRV.get(id);
+  if(DIRTY.has(id)){if(r.d){if(o&&plain(o.v)&&s!==undefined){M.delete(r.id);DIRTY.delete(id);ch.add(r.k)}}else if(o&&plain(o.v)&&plain(r.v)&&plain(s)){const v={...r.v};for(const f in o.v)if(canon(o.v[f])!==canon(s[f]))v[f]=o.v[f];for(const f in s)if(!(f in o.v))delete v[f];o.v=v;ch.add(r.k)}}
+  else if(r.d){if(M.delete(r.id))ch.add(r.k)}else if(!o||canon(o.v)!==canon(r.v)){M.set(r.id,{v:r.v,n:r.n});ch.add(r.k)}else o.n=r.n;
+  r.d?SRV.delete(id):SRV.set(id,r.v)}IN.clear();return ch};
+const artIn=()=>{IN.set('art',null);poke()};
+const poke=()=>{if(!live||!window.FSYNC||!IN.size)return;if(busy||!FSYNC.idle()){clearTimeout(poke.t);poke.t=setTimeout(poke,700);return}const c=merge();if(c.size)FSYNC(c,k=>JSON.parse(JSON.stringify(mixK(k))))};
+const pull=async()=>{const j=await rpc('tarik',{sejak:since});take(j);poke()};
+async function flush(){if(busy||imp)return busy;if(!DIRTY.size)return;busy=(async()=>{while(DIRTY.size){const L=[...DIRTY].slice(0,DIRTY.values().next().value.startsWith('art')?1:400),out=[];let sz=0;for(const id of L){const[k,i]=id.split(S);if(sz>8e5)break;let c;if(k==='art'){const v=ARTV.get(i);c=v?{k,id:i,v}:{k,id:i,d:true}}else{const o=MEM[k].get(i),s=SRV.get(id);if(!o)c={k,id:i,d:true};else if(plain(o.v)&&plain(s)){const v={},x=[];for(const f in o.v)if(canon(o.v[f])!==canon(s[f]))v[f]=o.v[f];for(const f in s)if(!(f in o.v))x.push(f);if(!Object.keys(v).length&&!x.length){DIRTY.delete(id);continue}c={k,id:i,p:true,v,x}}else c={k,id:i,v:o.v,n:o.n};c.now=o&&JSON.parse(JSON.stringify(o.v))}DIRTY.delete(id);out.push([id,c]);sz+=JSON.stringify(c).length}
+  if(!out.length)continue;const ok=(L,R)=>{for(const x of R)REV.set(x.k+S+x.id,Math.max(REV.get(x.k+S+x.id)||0,x.r));for(const[id,c]of L){if(c.k==='art'){const r=REV.get(id);if(c.d)artRev.delete(c.id);else{artRev.set(c.id,r);cache.put(c.id,{r,v:c.v})}}else if(c.d)SRV.delete(id);else SRV.set(id,c.now);const q=IN.get(id);if(q&&q.r<(REV.get(id)||0))IN.delete(id)}},send=L=>rpc('simpan',{isi:L.map(([,{now,...c}])=>c)}).then(R=>ok(L,R));
+  try{await send(out);if(bad){bad=0;window.FSYNC?.say('Tersambung lagi. Semua perubahan sudah tersimpan.')}}
+  catch(e){if(e.message==='http'){let no=0;for(const one of out)try{await send([one])}catch(x){if(x.message!=='http'){DIRTY.add(one[0]);continue}no++;const[k,i]=one[0].split(S);if(k!=='art'){const s=SRV.get(one[0]);IN.set(one[0],s===undefined?{k,id:i,d:true,r:0}:{k,id:i,v:s,n:MEM[k].get(i)?.n??0,r:0})}}if(no){poke();window.FSYNC?.say('Perubahan ditolak, kamu tidak punya akses untuk itu.')}}
+   else{for(const[id]of out)DIRTY.add(id);if(e.message==='keluar'){location.reload();return}if(!bad++)window.FSYNC?.say('Belum tersimpan, internet terputus. Akan dicoba lagi otomatis.');clearTimeout(tm);tm=setTimeout(flush,4000);return}}}})();try{await busy}finally{busy=false}if(live&&!DIRTY.size)pull().catch(()=>{})}
+addEventListener('beforeunload',e=>{if(!DIRTY.size||window.FKELUAR)return;if(bad)e.preventDefault();else flush()});
+const tick=()=>{if(document.hidden||busy)return;pull().catch(e=>{if(e.message==='keluar')location.reload()})};
+document.addEventListener('visibilitychange',()=>{if(live&&!document.hidden)tick()});
+
+const start=(app,user,login)=>{window.FARAND={user,login};document.removeEventListener('submit',onSubmit);const s=document.createElement('script');s.textContent=app.js;document.body.append(s);live=true;STORE.t=setInterval(tick,5000)};
+/* ambil data lalu buka website. Kalau database masih kosong, koordinator memilih data awalnya. */
+const enter=async login=>{const j=await rpc('tarik',{sejak:0});take(j);if(!role){lo.del(AK);throw Error('luar')}const d=await load();if(!appKey)throw Error('kosong');const app=await open(appKey,d);
+ if(![...IN.values()].some(r=>r?.k==='people')){if(role!=='k')throw Error('kosong');imp=await pilih()}else merge();start(app,A.u,login)};
+const pilih=()=>new Promise(ok=>{LD.style.display='none';const n=k=>{try{return JSON.parse(lo.get('farand-'+k))}catch{return null}},p=n('projects'),t=n('tl'),w=new Map((n('people')||[]).map(o=>[o.id,o.n])),old=p||t||n('kpi')||n('porto');
+ const g=document.querySelector('.gate form');g.outerHTML=`<div class="isi"><p><b>Database masih kosong.</b> Pilih data awalnya. Ini hanya sekali, dan setelah itu semua anggota melihat data yang sama.</p>${old?`<p class="ada">Di perangkat ini ada ${p?p.length+' project':'data'}${t?`, ${t.items.length} checklist`:''}.</p><button type="button" class="go" data-isi="1">Pakai data di perangkat ini<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></button>`:'<p class="ada">Di perangkat ini belum ada data yang pernah kamu ubah. Kalau data terbarumu ada di perangkat lain, tutup halaman ini dan masuk dari sana dulu.</p>'}<button type="button" class="alt" data-isi="0">Mulai dari data awal ERP</button></div>`;
+ document.querySelector('.isi').onclick=e=>{const b=e.target.closest('[data-isi]');if(!b)return;if(b.dataset.isi==='0'&&old&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Yakin? Data di perangkat ini tidak ikut. Tekan lagi';return}document.querySelectorAll('.isi button').forEach(x=>x.disabled=true);ok({old:b.dataset.isi==='1'})}});
 const err=(t,q)=>{$('#err').textContent=t;if(q)$(q).focus()};
 async function onSubmit(e){if(e.target.id!=='login')return;e.preventDefault();const u=$('#mail').value.trim().toLowerCase(),p=$('#pass').value,b=$('.go');if(!u)return err('Isi username dulu.','#mail');if(!p)return err('Isi password dulu.','#pass');if(b.disabled)return;
  err('');b.disabled=true;b.firstChild.data='Memeriksa';
- try{const d=await load(),k=await keyOf(p,d.slice(0,16));let app;try{app=await open(k,d)}catch{throw Error('salah')}if(!app.users.includes(u))throw Error('salah');ss.set('farand-key',b64(await crypto.subtle.exportKey('raw',k)));ss.set('farand-user',u);start(app,u,true)}
- catch(x){b.disabled=false;b.firstChild.data='Masuk';x.message==='salah'?err('Username atau password salah.','#pass'):err('Tidak bisa memuat website. Cek internetmu, lalu coba lagi.')}}
+ const E={salah:'Username atau password salah.',luar:'Akun ini belum terdaftar sebagai tim inti. Hubungi leader studio.',kosong:'Database belum diisi. Leader studio perlu masuk dulu sekali.'};
+ try{try{await grant('password',{email:u.includes('@')?u:u+DOM,password:p})}catch(e){throw e.message==='http'&&e.st<429?Error('salah'):e}await enter(true)}
+ catch(x){lo.del(AK);b.disabled=false;b.firstChild.data='Masuk';E[x.message]?err(E[x.message],x.message==='salah'?'#pass':0):err('Tidak bisa memuat website. Cek internetmu, lalu coba lagi.')}}
 document.addEventListener('submit',onSubmit);
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||window.FARAND)return;if(t.id==='eye'){const p=$('#pass'),v=p.type==='password';p.type=v?'text':'password';t.textContent=v?'Tutup':'Lihat';t.setAttribute('aria-pressed',v)}else if('refresh' in t.dataset)location.reload()});
 const loader=()=>{let skip=false,q=-1;const t0=performance.now(),dur=calm?0:2600;LD.onclick=()=>{skip=true};
@@ -647,7 +709,7 @@ const loader=()=>{let skip=false,q=-1;const t0=performance.now(),dur=calm?0:2600
 const curtain=async()=>{const W=$('#wipe'),L=[...W.querySelectorAll('i')],S=' skewX(-24deg)';await Promise.race([document.fonts?.ready,new Promise(r=>setTimeout(r,900))]);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));await new Promise(r=>setTimeout(r,120));
  await Promise.all(L.map((s,i)=>s.animate([{transform:'translateX(0)'+S},{transform:'translateX(125%)'+S}],{duration:520,delay:i*55,easing:'cubic-bezier(.7,0,.2,1)',fill:'both'}).finished));W.classList.remove('shut');L.forEach(s=>s.getAnimations().forEach(a=>a.cancel()))};
 /* masih login di tab ini: langsung buka lagi tanpa bertanya */
-(async()=>{const k=ss.get('farand-key'),u=ss.get('farand-user');if(k&&u)try{const d=await load(),app=await open(await crypto.subtle.importKey('raw',un(k),'AES-GCM',false,['decrypt']),d);if(app.users.includes(u)){start(app,u,false);return}}catch(e){if(e.message!=='net'){ss.del('farand-key');ss.del('farand-user')}}
+(async()=>{if(A&&!window.OUT)try{await enter(false);return}catch(e){if(e.message!=='net')lo.del(AK);else setTimeout(()=>err('Internet terputus. Refresh kalau sudah tersambung lagi.'),50)}
  /* sedang memasak muncul setiap halaman dibuka atau di-refresh. Setelah keluar tidak: tirai dari halaman sebelumnya langsung terbuka ke login. */
  if(window.OUT)curtain();else{LD.style.display='';loader()}load().catch(()=>{})})();
 }
