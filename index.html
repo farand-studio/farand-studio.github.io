@@ -68,7 +68,6 @@ svg{display:block}
   <div class="md" id="md"></div>
   <nav id="nav" aria-label="Menu utama"></nav>
   <button class="exit" id="bell" hidden aria-label="Notifikasi" title="Notifikasi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17V11a7 7 0 0 1 14 0v6l2 2H3zM10 22h4"/></svg><i></i></button>
-  <button class="exit" id="exit" aria-label="Keluar" title="Keluar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3H4v18h6M9 12h12M16 6l6 6-6 6"/></svg></button>
 </header>
 
 <style>
@@ -365,7 +364,7 @@ svg{display:block}
  <section class="gate dark"><button class="exit" data-refresh="" aria-label="Refresh halaman" title="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 2v6h-6"></path></svg></button><div><h2><span class="em"><svg class="ic" viewBox="0 0 26 26" aria-hidden="true"><path d="M6 0h20l-4 7H9L7 11h12l-4 7H5l-3 8H0V10z"></path></svg></span>Masuk</h2></div>
  <form id="login" novalidate=""><label for="mail">Username<span class="in2"><input id="mail" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></span></label>
  <label for="pass">Password<span class="in2"><input id="pass" type="password" autocomplete="current-password"><button type="button" class="eye" id="eye" aria-pressed="false">Lihat</button></span></label>
- <p class="err" id="err" role="alert"></p><button class="go">Masuk<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"></path></svg></button></form>
+ <div class="ing"><input type="checkbox" id="ingat"><label for="ingat">Simpan login di perangkat ini</label><p class="i0">Tanpa ini, menutup tab berarti otomatis logout.</p><p class="i1">Lain kali langsung masuk ke akunmu. Jangan dipakai di perangkat bersama.</p></div><p class="err" id="err" role="alert"></p><button class="go">Masuk<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"></path></svg></button></form>
  <p class="fine">Belum punya akun atau lupa password? Hubungi leader studio.</p></section></div></main>
 <dialog id="lb" aria-label="Gambar"></dialog><dialog id="ed" aria-label="Form project"></dialog><div id="say" role="status" popover="manual"></div>
 <footer class="foot pad"><span class="mute">Perubahan tersimpan di database studio.</span></footer>
@@ -582,6 +581,11 @@ dialog header h2 svg.ic{width:.66em!important;height:.66em!important;vertical-al
 .card div.ts{display:flex;justify-content:space-between;align-items:center;gap:8px}.card .ts p{margin:0;font-size:14px;line-height:1.4;min-width:0}.sim .card .f:has(.chip){justify-content:space-between;align-items:center}
 /* pilihan Bagian di form: ikon di atas, nama di tengah */
 .edf .tri{align-items:stretch}.edf .tri label.cb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:78px;padding:10px 6px;text-align:center;line-height:1.15;cursor:pointer}.edf .tri label.cb input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.edf .tri label.cb svg.ic{order:-1;margin:0!important;width:21px!important;height:21px!important;opacity:.7;flex:none}.edf .tri label.cb:has(:checked) svg.ic{opacity:1}.edf .tri label.cb:has(:focus-visible){outline:3px solid var(--tos);outline-offset:2px}
+/* satu baris: logo, menu, notifikasi. Di layar sempit menu tetap di baris paling atas. */
+@media(min-width:1180px){.top{height:70px;flex-wrap:nowrap;gap:0 18px!important}.top>*{min-height:0}.top .lg,.top .md{flex:none}.top .md{margin:0}.top .md select{flex:none;width:auto;max-width:190px}.top nav{order:0;flex:1 1 auto;min-width:0;width:auto;margin:0;padding:0;min-height:0;border:0;background:none;justify-content:flex-end;overflow-x:auto;scrollbar-width:none}.top nav a{flex:0 0 auto;max-width:none;padding:0 clamp(13px,1.45vw,30px)!important;font-size:clamp(15.5px,1.12vw,17px)}.top>.exit{align-self:center;height:48px}}
+@media(min-width:1180px) and (max-width:1519px){.top nav a svg.ic{display:none}}
+@media(max-width:1179px){.top nav{order:-1;border-top:0;border-bottom:1px solid rgba(255,255,255,.09)}.top>*:not(nav){min-height:54px}}
+.gate .ing{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;align-items:center}.gate .ing input{width:24px;height:24px;min-height:0;padding:0;margin:0;accent-color:#ffdc63}.gate .ing label{display:block;cursor:pointer;min-height:32px;line-height:32px}.gate .ing p{grid-column:2;margin:0;font-size:14px;line-height:1.4;color:#a3c4bf}.gate .ing .i1,.gate .ing input:checked~.i0{display:none}.gate .ing input:checked~.i1{display:block}
 .usr{display:flex;align-items:baseline;gap:8px;padding:0 14px;font-size:17px;color:#fff;align-self:center}.usr span{font-weight:550;font-size:14px;color:#b9cbc7}.go:disabled{opacity:.75}.isi{display:grid;gap:18px;line-height:1.5;font-size:17px}.isi p{margin:0}.isi .ada{color:#b9cbc7}.isi .alt{min-height:56px;padding:0 20px;border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:700;text-align:start}.still *,.still *::before,.still *::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}
 </style>
 <div id="snd"><div id="sndp" role="group" aria-label="Pengaturan suara" hidden><div><button type="button" role="switch" data-sw="m">Musik<i></i></button><input type="range" min="0" max="100" data-vl="m" aria-label="Volume musik"></div><div><button type="button" role="switch" data-sw="f">Efek suara<i></i></button><input type="range" min="0" max="100" data-vl="f" aria-label="Volume efek suara"></div></div><button type="button" class="sb" aria-label="Suara" aria-expanded="false" aria-controls="sndp" title="Suara"><i></i><i></i><i></i><i></i></button></div>
@@ -671,11 +675,13 @@ let enc=null;const load=()=>enc??=fetch('app.enc',{cache:'no-cache'}).then(r=>{i
 const open=async(key,d)=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},await crypto.subtle.importKey('raw',un(key),'AES-GCM',false,['decrypt']),d.slice(12))));
 
 /* ================= database ================= */
-const AK='farand-auth',DOM='@farand-studio.github.io';let A=null;try{A=JSON.parse(lo.get(AK))}catch{}
-const keepA=j=>{A={a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in||3600)*1000,u:j.user.email.split('@')[0]};lo.set(AK,JSON.stringify(A))};
+/* tanpa "Simpan login": sesi hanya hidup di tab ini. Dengan "Simpan login": tersimpan di perangkat. */
+const AK='farand-ingat',DOM='@farand-studio.github.io';let A=null,KEEP=false;lo.del('farand-auth');const nav0=performance.getEntriesByType('navigation')[0]?.type;try{const s=ss.get(AK);A=s&&nav0==='reload'?JSON.parse(s):JSON.parse(lo.get(AK));if(s&&nav0!=='reload')ss.del(AK)}catch{}
+const clearA=()=>{(A&&!A.k?ss:lo).del(AK)},pindah=()=>{window.FNAV=1;location.reload()};
+const keepA=j=>{A={a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in||3600)*1000,u:j.user.email.split('@')[0],k:KEEP};if(!KEEP)ss.set(AK,JSON.stringify(A));else{let o=null;try{o=JSON.parse(lo.get(AK))}catch{}if(LOGIN||!o||o.u===A.u)lo.set(AK,JSON.stringify(A))}LOGIN=false};let LOGIN=false;if(A)KEEP=!!A.k;
 const http=async(p,o={})=>{let r;try{r=await fetch(DB_URL+p,{...o,keepalive:!!o.body&&o.body.length<5e4,headers:{apikey:DB_KEY,'content-type':'application/json',...(o.auth===false?{}:{authorization:'Bearer '+A.a})}})}catch{throw Error('net')}if(r.status===204)return null;const j=await r.json().catch(()=>null);if(!r.ok)throw Object.assign(Error(r.status>=500||r.status===429?'net':'http'),{st:r.status,j});return j};
 const grant=(ty,b)=>http('/auth/v1/token?grant_type='+ty,{method:'POST',auth:false,body:JSON.stringify(b)}).then(keepA);
-const fresh=()=>{const go=async()=>{try{const s=JSON.parse(lo.get(AK));if(s?.u===A.u)A=s}catch{}if(A.x-Date.now()>6e4)return;try{await grant('refresh_token',{refresh_token:A.r})}catch(e){if(e.message==='http'){lo.del(AK);throw Error('keluar')}throw e}};return A.x-Date.now()>6e4?Promise.resolve():navigator.locks?navigator.locks.request('farand-auth',go):go()};
+const fresh=()=>{const go=async()=>{try{const s=A.k&&JSON.parse(lo.get(AK));if(s&&s.u===A.u)A=s}catch{}if(A.x-Date.now()>6e4)return;try{await grant('refresh_token',{refresh_token:A.r})}catch(e){if(e.message==='http'){clearA();throw Error('keluar')}throw e}};return A.x-Date.now()>6e4?Promise.resolve():navigator.locks?navigator.locks.request('farand-auth',go):go()};
 const rpc=async(f,b)=>{await fresh();return http('/rest/v1/rpc/'+f,{method:'POST',body:JSON.stringify(b)})};
 
 const canon=v=>v&&typeof v==='object'?Array.isArray(v)?'['+v.map(canon).join()+']':'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+canon(v[k])).join()+'}':JSON.stringify(v??null),plain=v=>v&&typeof v==='object'&&!Array.isArray(v);
@@ -699,12 +705,12 @@ const STORE=window.STORE={
  art(id,v){ARTV.set(id,v);DIRTY.add('art'+S+id);clearTimeout(tm);tm=setTimeout(flush,350);v?cache.put(id,{r:0,v}):cache.del(id)},
  get imp(){return!!imp},get role(){return role},async loadArt(ART){await artAll(ART)},
  async imported(ART){imp=null;for(const id in ART)if(id!=='wall')STORE.art(id,ART[id]);await flush()},
- async out(){clearTimeout(tm);clearInterval(STORE.t);await Promise.race([flush(),new Promise(r=>setTimeout(r,4000))]);clearInterval(STORE.t);await Promise.race([http('/auth/v1/logout?scope=local',{method:'POST'}).catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);lo.del(AK)},
+ async out(){clearTimeout(tm);clearInterval(STORE.t);await Promise.race([flush(),new Promise(r=>setTimeout(r,4000))]);clearInterval(STORE.t);await Promise.race([http('/auth/v1/logout?scope=local',{method:'POST'}).catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);clearA()},
  left:()=>DIRTY.size,
  /* sesudah keluar: halaman login langsung dipakai tanpa memuat ulang. Sisa data di memori dibersihkan saat tab ditinggal atau saat masuk lagi. */
  done(b){STORE.b=b;document.addEventListener('visibilitychange',()=>{clearTimeout(STORE.h);if(document.hidden)STORE.h=setTimeout(async()=>{await b;if(STORE.go||!document.hidden)return;try{sessionStorage.setItem('farand-out',$('#mail')?.value||' ')}catch{}location.reload()},3000)})},
  async again(){const u=$('#mail').value.trim().toLowerCase(),p=$('#pass').value,b=$('.go');if(!u)return err('Isi username dulu.','#mail');if(!p)return err('Isi password dulu.','#pass');if(b.disabled)return;err('');b.disabled=true;b.firstChild.data='Memeriksa';STORE.go=1;
-  try{await STORE.b;await grant('password',{email:u.includes('@')?u:u+DOM,password:p});location.reload()}catch(e){STORE.go=0;b.disabled=false;b.firstChild.data='Masuk';e.message==='http'&&e.st<429?err('Username atau password salah.','#pass'):err('Tidak bisa memuat website. Cek internetmu, lalu coba lagi.')}}};
+  try{await STORE.b;KEEP=!!$('#ingat')?.checked;LOGIN=true;await grant('password',{email:u.includes('@')?u:u+DOM,password:p});pindah()}catch(e){STORE.go=0;b.disabled=false;b.firstChild.data='Masuk';e.message==='http'&&e.st<429?err('Username atau password salah.','#pass'):err('Tidak bisa memuat website. Cek internetmu, lalu coba lagi.')}}};
 /* gambar: disimpan di database, salinannya di browser supaya tidak diunduh terus */
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('farand-cache',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}),box=async(m,f)=>{const d=await idb();return new Promise((ok,no)=>{const q=f(d.transaction('a',m).objectStore('a'));q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})};
 const cache={get:id=>box('readonly',s=>s.get(id)).catch(()=>null),put:(id,v)=>box('readwrite',s=>s.put(v,id)).catch(()=>{}),del:id=>box('readwrite',s=>s.delete(id)).catch(()=>{})};
@@ -728,14 +734,17 @@ async function flush(){if(busy||imp)return busy;if(!DIRTY.size)return;busy=(asyn
   if(!out.length)continue;const ok=(L,R)=>{for(const x of R)REV.set(x.k+S+x.id,Math.max(REV.get(x.k+S+x.id)||0,x.r));for(const[id,c]of L){if(c.k==='art'){const r=REV.get(id);if(c.d)artRev.delete(c.id);else{artRev.set(c.id,r);cache.put(c.id,{r,v:c.v})}}else if(c.d)SRV.delete(id);else SRV.set(id,c.now);const q=IN.get(id);if(q&&q.r<(REV.get(id)||0))IN.delete(id)}},send=L=>rpc('simpan',{isi:L.map(([,{now,...c}])=>c)}).then(R=>ok(L,R));
   try{await send(out);if(bad){bad=0;window.FSYNC?.say('Tersambung lagi. Semua perubahan sudah tersimpan.')}}
   catch(e){if(e.message==='http'){let no=0;for(const one of out)try{await send([one])}catch(x){if(x.message!=='http'){DIRTY.add(one[0]);continue}no++;const[k,i]=one[0].split(S);if(k!=='art'){const s=SRV.get(one[0]);IN.set(one[0],s===undefined?{k,id:i,d:true,r:0}:{k,id:i,v:s,n:MEM[k].get(i)?.n??0,r:0})}}if(no){poke();window.FSYNC?.say('Perubahan ditolak, kamu tidak punya akses untuk itu.')}}
-   else{for(const[id]of out)DIRTY.add(id);if(e.message==='keluar'){location.reload();return}if(!bad++)window.FSYNC?.say('Belum tersimpan, internet terputus. Akan dicoba lagi otomatis.');clearTimeout(tm);tm=setTimeout(flush,4000);return}}}})();try{await busy}finally{busy=false}if(live&&!DIRTY.size)pull().catch(()=>{})}
-addEventListener('beforeunload',e=>{if(!DIRTY.size||window.FKELUAR)return;if(bad)e.preventDefault();else flush()});
-const tick=()=>{if(document.hidden||busy)return;pull().catch(e=>{if(e.message==='keluar')location.reload()})};
+   else{for(const[id]of out)DIRTY.add(id);if(e.message==='keluar'){pindah();return}if(!bad++)window.FSYNC?.say('Belum tersimpan, internet terputus. Akan dicoba lagi otomatis.');clearTimeout(tm);tm=setTimeout(flush,4000);return}}}})();try{await busy}finally{busy=false}if(live&&!DIRTY.size)pull().catch(()=>{})}
+/* menutup tab tanpa "Simpan login": browser bertanya dulu. Kalimat di kotaknya ditentukan browser, jadi penjelasannya kita tampilkan di halaman. */
+let rl=-1e5;addEventListener('keydown',e=>{if(e.key==='F5'||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='r'))rl=performance.now()},true);
+addEventListener('beforeunload',e=>{if(window.FKELUAR)return;if(DIRTY.size&&!bad)flush();if(bad&&DIRTY.size){e.preventDefault();return}if(!live||window.FNAV||!A||A.k||performance.now()-rl<2000)return;window.FSYNC?.say(TUTUP);e.preventDefault();e.returnValue=''});
+const TUTUP='Kalau tab ini ditutup, kamu otomatis logout.';let ti=-1e6;document.documentElement.addEventListener('mouseleave',e=>{if(!live||window.FKELUAR||!A||A.k||e.clientY>0||performance.now()-ti<45000)return;ti=performance.now();window.FSYNC?.say(TUTUP)});
+const tick=()=>{if(document.hidden||busy)return;pull().catch(e=>{if(e.message==='keluar')pindah()})};
 document.addEventListener('visibilitychange',()=>{if(live&&!document.hidden)tick()});
 
 const start=(app,user,login)=>{window.FARAND={user,login};document.removeEventListener('submit',onSubmit);const s=document.createElement('script');s.textContent=app.js;document.body.append(s);live=true;STORE.t=setInterval(tick,5000)};
 /* ambil data lalu buka website. Kalau database masih kosong, koordinator memilih data awalnya. */
-const enter=async login=>{const j=await rpc('tarik',{sejak:0});take(j);if(!role){lo.del(AK);throw Error('luar')}const d=await load();if(!appKey)throw Error('kosong');const app=await open(appKey,d);
+const enter=async login=>{const j=await rpc('tarik',{sejak:0});take(j);if(!role){clearA();throw Error('luar')}const d=await load();if(!appKey)throw Error('kosong');const app=await open(appKey,d);
  if(![...IN.values()].some(r=>r?.k==='people')){if(role!=='k')throw Error('kosong');imp=await pilih()}else merge();start(app,A.u,login)};
 const pilih=()=>new Promise(ok=>{LD.style.display='none';const n=k=>{try{return JSON.parse(lo.get('farand-'+k))}catch{return null}},p=n('projects'),t=n('tl'),w=new Map((n('people')||[]).map(o=>[o.id,o.n])),old=p||t||n('kpi')||n('porto');
  const g=document.querySelector('.gate form');g.outerHTML=`<div class="isi"><p><b>Database masih kosong.</b> Pilih data awalnya. Ini hanya sekali, dan setelah itu semua anggota melihat data yang sama.</p>${old?`<p class="ada">Di perangkat ini ada ${p?p.length+' project':'data'}${t?`, ${t.items.length} checklist`:''}.</p><button type="button" class="go" data-isi="1">Pakai data di perangkat ini<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></button>`:'<p class="ada">Di perangkat ini belum ada data yang pernah kamu ubah. Kalau data terbarumu ada di perangkat lain, tutup halaman ini dan masuk dari sana dulu.</p>'}<button type="button" class="alt" data-isi="0">Mulai dari data awal ERP</button></div>`;
@@ -744,8 +753,8 @@ const err=(t,q)=>{$('#err').textContent=t;if(q)$(q).focus()};
 const ERR={salah:'Username atau password salah.',luar:'Akun ini belum terdaftar sebagai tim inti. Hubungi leader studio.',kosong:'Database belum diisi. Leader studio perlu masuk dulu sekali.'};
 async function onSubmit(e){if(e.target.id!=='login')return;e.preventDefault();const u=$('#mail').value.trim().toLowerCase(),p=$('#pass').value,b=$('.go');if(!u)return err('Isi username dulu.','#mail');if(!p)return err('Isi password dulu.','#pass');if(b.disabled)return;
  err('');b.disabled=true;b.firstChild.data='Memeriksa';
-  try{try{await grant('password',{email:u.includes('@')?u:u+DOM,password:p})}catch(e){throw e.message==='http'&&e.st<429?Error('salah'):e}await enter(true)}
- catch(x){lo.del(AK);b.disabled=false;b.firstChild.data='Masuk';ERR[x.message]?err(ERR[x.message],x.message==='salah'?'#pass':0):err('Tidak bisa memuat website. Cek internetmu, lalu coba lagi.')}}
+  try{try{KEEP=!!$('#ingat')?.checked;LOGIN=true;await grant('password',{email:u.includes('@')?u:u+DOM,password:p})}catch(e){throw e.message==='http'&&e.st<429?Error('salah'):e}await enter(true)}
+ catch(x){if(A)clearA();b.disabled=false;b.firstChild.data='Masuk';ERR[x.message]?err(ERR[x.message],x.message==='salah'?'#pass':0):err('Tidak bisa memuat website. Cek internetmu, lalu coba lagi.')}}
 document.addEventListener('submit',onSubmit);
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||window.FARAND)return;if(t.id==='eye'){const p=$('#pass'),v=p.type==='password';p.type=v?'text':'password';t.textContent=v?'Tutup':'Lihat';t.setAttribute('aria-pressed',v)}else if('refresh' in t.dataset)location.reload()});
 const loader=()=>{let skip=false,q=-1;const t0=performance.now(),dur=calm?0:2600;LD.onclick=()=>{skip=true};
@@ -754,7 +763,7 @@ const loader=()=>{let skip=false,q=-1;const t0=performance.now(),dur=calm?0:2600
   LD.animate([{clipPath:'polygon(0% 0,130% 0,130% 100%,-30% 100%)'},{clipPath:'polygon(130% 0,130% 0,130% 100%,100% 100%)'}],{duration:d,easing:e,fill:'forwards'}).finished.then(()=>{LD.style.display='none';LD.style.pointerEvents='';[LD,...T].forEach(x=>x.getAnimations().forEach(a=>a.cancel()))})},220)};
  const tick=t=>{const x=Math.min(1,(t-t0)/Math.max(1,dur)),s=x*4,f=Math.floor(s),r=s-f;put(x>=1?100:(f+(1-Math.pow(1-r,3)))/4*100);if(x>=1||skip)fin();else requestAnimationFrame(tick)};requestAnimationFrame(tick)};
 /* masih login di tab ini: langsung buka lagi tanpa bertanya */
-(async()=>{if(A&&!window.OUT)try{await enter(false);return}catch(e){if(e.message!=='net'){lo.del(AK);if(ERR[e.message])setTimeout(()=>err(ERR[e.message]),50)}else setTimeout(()=>err('Internet terputus. Refresh kalau sudah tersambung lagi.'),50)}
+(async()=>{if(A&&!window.OUT)try{await enter(false);return}catch(e){if(e.message!=='net'){clearA();if(ERR[e.message])setTimeout(()=>err(ERR[e.message]),50)}else setTimeout(()=>err('Internet terputus. Refresh kalau sudah tersambung lagi.'),50)}
  /* sedang memasak muncul setiap halaman dibuka atau di-refresh. Setelah keluar tidak: halaman login sudah tampil duluan. */
  if(!window.OUT){LD.style.display='';loader()}load().catch(()=>{})})();
 }
