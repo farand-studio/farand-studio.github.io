@@ -47,8 +47,9 @@ svg{display:block}
   <div><b>sedang<br>memasak</b><span class="s"></span><span class="n">0</span></div>
   <div class="lay2" aria-hidden="true"><b>sedang<br>memasak</b><span class="s"></span><span class="n">0</span></div>
 </button>
-<script>try{if(sessionStorage.getItem('farand-seen')&&!sessionStorage.getItem('farand-key'))document.getElementById('load').style.display='none'}catch{}</script>
 <div id="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></div>
+<style>#wipe.shut{visibility:visible}#wipe.shut i{transform:translateX(0) skewX(-24deg)}</style>
+<script>try{if(sessionStorage.getItem('farand-out')){sessionStorage.removeItem('farand-out');window.OUT=1;document.getElementById('load').style.display='none';document.getElementById('wipe').classList.add('shut')}}catch{}</script>
 
 <style>
 .top{position:sticky;top:0;z-index:40;display:flex;align-items:stretch;gap:clamp(10px,2vw,32px);height:60px;background:var(--ink);color:#fff}
@@ -533,6 +534,18 @@ dialog header h2 svg.ic{width:.66em!important;height:.66em!important;vertical-al
 .head .add,.head .seg,.head .kh>.mini2{height:48px;min-height:48px;margin:0;padding-block:0;display:inline-flex;align-items:center}.head .seg{flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none;clip-path:none}.head .seg::-webkit-scrollbar{display:none}.head .seg>*{height:48px;min-height:48px;flex:none;display:inline-flex;align-items:center}.head .kh{align-items:center;gap:12px;max-width:100%}.head>p{margin:0;flex-basis:100%}
 @media(max-width:560px){.head{gap:12px}.head .wt{gap:10px!important}.head h1{flex-basis:100%;margin:0!important}}
 .head .hr2{flex:0 0 100%;min-width:0;display:flex}.head .seg.sm{margin-inline-start:auto;height:36px;min-height:36px}.head .seg.sm>*{height:36px;min-height:36px;padding:0 12px;font-size:14px}
+/* menu atas: lapang di semua ukuran */
+.top nav a .bdg{position:static;margin-inline-start:8px;flex:none}
+.top nav a:has(.bdg){padding-right:inherit}
+.top nav a svg.ic{width:17px!important;height:17px!important;margin-inline-end:10px}
+.top>.exit{min-width:48px;margin-inline-start:0!important}
+@media(min-width:1760px){.top{height:76px}.top nav a{padding:0 26px!important;font-size:17px}}
+@media(max-width:1759px){.top{height:auto;flex-wrap:wrap;gap:0 14px!important}.top>*{min-height:62px}.top .md{order:0;flex:1;width:auto;margin:0;min-height:0;background:none;gap:8px;align-items:center;display:flex}.top .md select{flex:0 1 220px;height:42px;min-width:0}
+.top nav{order:9;flex:none;width:calc(100% + 2*max(16px,3.4vw));margin-inline:calc(-1*max(16px,3.4vw));padding-inline:calc(max(16px,3.4vw) - 14px);min-height:58px;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;border-top:1px solid rgba(255,255,255,.09);background:rgba(0,0,0,.16)}.top nav::-webkit-scrollbar{display:none}
+.top nav a{flex:1 0 auto;max-width:260px;padding:0 20px!important;font-size:17px;white-space:nowrap}}
+@media(max-width:899px){.top nav a{padding:0 13px!important;font-size:16px}.top nav a svg.ic{margin-inline-end:8px}}
+@media(max-width:560px){.top{gap:0 4px!important}.top .md select{flex:1}.top nav{width:calc(100% + 12px);margin-inline:-12px 0;padding-inline:4px}.top nav a{padding:0 18px!important}.top>.exit{min-width:42px}}
+@media(min-width:900px){.stage{top:var(--th,60px);height:calc(100svh - var(--th,60px))}.opv{min-height:calc(100svh - var(--th,60px))}.kd .rs{top:calc(var(--th,60px) + 24px)}}
 .usr{display:flex;align-items:baseline;gap:8px;padding:0 14px;font-size:17px;color:#fff;align-self:center}.usr span{font-weight:550;font-size:14px;color:#b9cbc7}.go:disabled{opacity:.75}
 </style>
 <div id="snd"><div id="sndp" role="group" aria-label="Pengaturan suara" hidden><div><button type="button" role="switch" data-sw="m">Musik<i></i></button><input type="range" min="0" max="100" data-vl="m" aria-label="Volume musik"></div><div><button type="button" role="switch" data-sw="f">Efek suara<i></i></button><input type="range" min="0" max="100" data-vl="f" aria-label="Volume efek suara"></div></div><button type="button" class="sb" aria-label="Suara" aria-expanded="false" aria-controls="sndp" title="Suara"><i></i><i></i><i></i><i></i></button></div>
@@ -604,7 +617,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!pn.hidden){tog(false);btn.f
 ui();
 /* langsung coba menyala. Kalau browser menahan suara, musik mulai di sentuhan pertama, termasuk di layar loading. */
 if(S.m)wake();
-return{fx,FX:Object.keys(FX),st:()=>({state:C?.state,play:!!src,S})}})();
+return{hush:()=>{if(C&&src)lvl(mg,0,.22)},fx,FX:Object.keys(FX),st:()=>({state:C?.state,play:!!src,S})}})();
 </script>
 
 <script>
@@ -622,7 +635,7 @@ const start=(app,user,login)=>{window.FARAND={user,login};document.removeEventLi
 const err=(t,q)=>{$('#err').textContent=t;if(q)$(q).focus()};
 async function onSubmit(e){if(e.target.id!=='login')return;e.preventDefault();const u=$('#mail').value.trim().toLowerCase(),p=$('#pass').value,b=$('.go');if(!u)return err('Isi username dulu.','#mail');if(!p)return err('Isi password dulu.','#pass');if(b.disabled)return;
  err('');b.disabled=true;b.firstChild.data='Memeriksa';
- try{const d=await load(),k=await keyOf(p,d.slice(0,16));let app;try{app=await open(k,d)}catch{throw Error('salah')}if(!app.users.includes(u))throw Error('salah');ss.set('farand-key',b64(await crypto.subtle.exportKey('raw',k)));ss.set('farand-user',u);ss.set('farand-seen','1');start(app,u,true)}
+ try{const d=await load(),k=await keyOf(p,d.slice(0,16));let app;try{app=await open(k,d)}catch{throw Error('salah')}if(!app.users.includes(u))throw Error('salah');ss.set('farand-key',b64(await crypto.subtle.exportKey('raw',k)));ss.set('farand-user',u);start(app,u,true)}
  catch(x){b.disabled=false;b.firstChild.data='Masuk';x.message==='salah'?err('Username atau password salah.','#pass'):err('Tidak bisa memuat website. Cek internetmu, lalu coba lagi.')}}
 document.addEventListener('submit',onSubmit);
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||window.FARAND)return;if(t.id==='eye'){const p=$('#pass'),v=p.type==='password';p.type=v?'text':'password';t.textContent=v?'Tutup':'Lihat';t.setAttribute('aria-pressed',v)}else if('refresh' in t.dataset)location.reload()});
@@ -631,10 +644,12 @@ const loader=()=>{let skip=false,q=-1;const t0=performance.now(),dur=calm?0:2600
  const fin=()=>{put(100);if(calm){LD.style.display='none';return}setTimeout(()=>{SND.fx('slide');const e='cubic-bezier(.65,0,.2,1)',d=950,T=[...LD.querySelectorAll('b,.n,.s')];LD.style.pointerEvents='none';T.forEach(x=>x.animate([{transform:'none'},{transform:'translateX(16vw)'}],{duration:d,easing:e,fill:'forwards'}));
   LD.animate([{clipPath:'polygon(0% 0,130% 0,130% 100%,-30% 100%)'},{clipPath:'polygon(130% 0,130% 0,130% 100%,100% 100%)'}],{duration:d,easing:e,fill:'forwards'}).finished.then(()=>{LD.style.display='none';LD.style.pointerEvents='';[LD,...T].forEach(x=>x.getAnimations().forEach(a=>a.cancel()))})},220)};
  const tick=t=>{const x=Math.min(1,(t-t0)/Math.max(1,dur)),s=x*4,f=Math.floor(s),r=s-f;put(x>=1?100:(f+(1-Math.pow(1-r,3)))/4*100);if(x>=1||skip)fin();else requestAnimationFrame(tick)};requestAnimationFrame(tick)};
+const curtain=async()=>{const W=$('#wipe'),L=[...W.querySelectorAll('i')],S=' skewX(-24deg)';await Promise.race([document.fonts?.ready,new Promise(r=>setTimeout(r,900))]);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));await new Promise(r=>setTimeout(r,120));
+ await Promise.all(L.map((s,i)=>s.animate([{transform:'translateX(0)'+S},{transform:'translateX(125%)'+S}],{duration:520,delay:i*55,easing:'cubic-bezier(.7,0,.2,1)',fill:'both'}).finished));W.classList.remove('shut');L.forEach(s=>s.getAnimations().forEach(a=>a.cancel()))};
 /* masih login di tab ini: langsung buka lagi tanpa bertanya */
 (async()=>{const k=ss.get('farand-key'),u=ss.get('farand-user');if(k&&u)try{const d=await load(),app=await open(await crypto.subtle.importKey('raw',un(k),'AES-GCM',false,['decrypt']),d);if(app.users.includes(u)){start(app,u,false);return}}catch(e){if(e.message!=='net'){ss.del('farand-key');ss.del('farand-user')}}
- /* sedang memasak hanya saat pertama dibuka di tab ini, atau saat sudah login lalu refresh. Setelah keluar langsung ke login. */
- if(ss.get('farand-seen'))LD.style.display='none';else{ss.set('farand-seen','1');LD.style.display='';loader()}load().catch(()=>{})})();
+ /* sedang memasak muncul setiap halaman dibuka atau di-refresh. Setelah keluar tidak: tirai dari halaman sebelumnya langsung terbuka ke login. */
+ if(window.OUT)curtain();else{LD.style.display='';loader()}load().catch(()=>{})})();
 }
 </script>
 </body>
